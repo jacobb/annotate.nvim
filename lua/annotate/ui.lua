@@ -10,7 +10,8 @@ function M.open_float(opts, callback)
   local col = math.floor((vim.o.columns - width) / 2)
 
   local buf = vim.api.nvim_create_buf(false, true)
-  vim.bo[buf].buftype = "nofile"
+  vim.api.nvim_buf_set_name(buf, "annotate://" .. vim.loop.hrtime())
+  vim.bo[buf].buftype = "acwrite"
   vim.bo[buf].filetype = "markdown"
 
   if initial_text ~= "" then
@@ -39,6 +40,7 @@ function M.open_float(opts, callback)
     local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
     local text = table.concat(lines, "\n")
     text = text:gsub("^%s+", ""):gsub("%s+$", "")
+    vim.bo[buf].modified = false
     vim.api.nvim_win_close(win, true)
     if text ~= "" then
       callback(text)
